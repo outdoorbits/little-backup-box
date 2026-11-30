@@ -36,12 +36,20 @@
 		$PROTOCOL	= "http://";
 	}
 
+	// rclone gui (proxied in the URL root, see rclone_gui.conf)
+	$RCLONE_PASS	= base64_decode($config['conf_PASSWORD']);
+	if ($RCLONE_PASS == '') {$RCLONE_PASS = 'lbb';}
+	$RCLONE_GUI_URL	= '/login?' . http_build_query(
+		array('user' => 'lbb', 'pass' => $RCLONE_PASS, 'url' => $PROTOCOL . $_SERVER['HTTP_HOST'] . '/rclone-api/'),
+		'', '&', PHP_QUERY_RFC3986
+	);
+
 	$framed_pages	= array(
 		'comitup'			=> '/comitup/',
 		'captive_portal'	=> '/portalpage/',
 		'sysinfo'			=> '/sysinfo.php',
 		'files'				=> '/files',
-		'rclone_gui'		=> '/rclone/'
+		'rclone_gui'		=> $RCLONE_GUI_URL
 	);
 
 	$frame_index	= '';
@@ -75,7 +83,7 @@
 	?>
 
  		<div style="width: 100vw; height: 60vh; margin-left: calc(-50vw + 50%); border: none;">
- 			<iframe id="pageframe" src="<?php echo $framed_pages[$frame_index]; ?>" style="width: 100%; height: 100%; border: none;"></iframe>
+ 			<iframe id="pageframe" src="<?php echo htmlspecialchars($framed_pages[$frame_index]); ?>" style="width: 100%; height: 100%; border: none;"></iframe>
 		</div>
 
 		<?php

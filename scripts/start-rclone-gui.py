@@ -25,10 +25,7 @@ import sys
 import lib_setup
 
 class start_rclone_gui(object):
-	def __init__(self,update_gui=False):
-		#arguments
-		self.update_gui	= update_gui
-
+	def __init__(self):
 		#objects
 		self.__setup	= lib_setup.setup()
 
@@ -38,11 +35,12 @@ class start_rclone_gui(object):
 		self.conf_PASSWORD				= base64.b64decode(self.__setup.get_val('conf_PASSWORD')).decode("utf-8")
 
 	def run(self):
-		# kill rclone-gui
-		try:
-			subprocess.run(['/usr/bin/pkill', '-f', 'rclone rcd --rc-web-gui'])
-		except:
-			print("Error: pkill -f 'rclone rcd --rc-web-gui'")
+		# kill rclone gui (old rcd style and new gui style)
+		for Pattern in ['rclone rcd --rc-web-gui', '/usr/bin/rclone gui ']:
+			try:
+				subprocess.run(['/usr/bin/pkill', '-f', Pattern])
+			except:
+				print(f"Error: pkill -f '{Pattern}'")
 
 		# prepare rclone config file
 		if not os.path.isfile(self.RCLONE_CONFIG_FILE):
@@ -58,17 +56,22 @@ class start_rclone_gui(object):
 
 		PassWord	= self.conf_PASSWORD if self.conf_PASSWORD else 'lbb'
 
-		UpdateGUIArgument	= '--rc-web-gui-force-update' if self.update_gui else ''
+		# rclone >= 1.74: GUI and RC API on separate ports, both localhost only (apache proxies 8572/8573)
+		Command	= [
+			'/usr/bin/rclone', 'gui',
+			'--addr', '127.0.0.1:5572',
+			'--api-addr', '127.0.0.1:5573',
+			'--user', 'lbb',
+			'--pass', PassWord,
+			'--no-open-browser',
+			'--config', self.RCLONE_CONFIG_FILE
+		]
 
-		Command	= f"/usr/bin/sh -c '/usr/bin/rclone rcd --rc-web-gui {UpdateGUIArgument} --rc-web-gui-no-open-browser --rc-addr :5572 --config {self.RCLONE_CONFIG_FILE} --rc-user lbb --rc-pass \'{PassWord}\' &'"
+		print('Starting rclone gui')
 		try:
-			subprocess.run(Command,shell=True)
+			subprocess.Popen(Command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 		except:
 			print('Error starting rclone gui')
 
 if __name__ == "__main__":
-	update_gui	= False
-	if len(sys.argv) > 1:
-		update_gui	= (sys.argv[1] == 'True')
-
-	start_rclone_gui(update_gui=update_gui).run()
+	start_rclone_gui().run()

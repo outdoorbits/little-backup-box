@@ -745,11 +745,10 @@
       "rclone": {
         "gui": {
           "header": "rclone GUI",
-          "open": "Open the rcloud GUI in a new window",
-          "restart_header": "Update and restart rclone GUI",
-          "restart_label": "Update and restart rclone GUI",
-          "restarted": "The rclone UI has been restarted.",
-          "restart_desc": "An internet connection is mandatory."
+          "open": "Open rclone GUI",
+          "restart_header": "Restart rclone interface",
+          "restart_label": "restart",
+          "restarted": "The rclone UI has been restarted."
         },
         "desc": "Depending on your cloud service, this configuration may only be valid for a limited time."
       },

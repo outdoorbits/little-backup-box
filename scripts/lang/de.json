@@ -481,11 +481,10 @@
       "rclone": {
         "gui": {
           "header": "rclone GUI",
-          "open": "rcloud GUI in neuen Fenster öffnen",
-          "restart_header": "rclone-Oberfläche aktualisieren und neu starten",
-          "restart_label": "rclone-Oberfläche aktualisieren und neu starten",
-          "restarted": "Die rclone-Benutzeroberfläche wurde neu gestartet.",
-          "restart_desc": "Eine Internet-Verbindung ist zwingend erforderlich."
+          "open": "rclone GUI öffnen",
+          "restart_header": "rclone-Oberfläche neu starten",
+          "restart_label": "neu starten",
+          "restarted": "Die rclone-Benutzeroberfläche wurde neu gestartet."
         },
         "desc": "Je nach Ihrem Cloud-Dienst ist diese Konfiguration möglicherweise nur für einen begrenzten Zeitraum gültig."
       },
