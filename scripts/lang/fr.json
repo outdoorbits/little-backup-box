@@ -482,10 +482,9 @@
         "gui": {
           "header": "rclone GUI",
           "open": "Ouvrir l'interface graphique de rcloud dans une nouvelle fenêtre",
-          "restart_header": "Mettre à jour et redémarrer l'interface rclone",
-          "restart_label": "Mettre à jour et redémarrer l'interface rclone",
-          "restarted": "L'interface utilisateur rclone a été redémarrée.",
-          "restart_desc": "Une connexion internet est obligatoire."
+          "restart_header": "Redémarrer l'interface rclone",
+          "restart_label": "redémarrer",
+          "restarted": "L'interface utilisateur rclone a été redémarrée."
         },
         "desc": "Selon votre fournisseur de services cloud, cette configuration peut n'être valable que pour une durée limitée."
       },

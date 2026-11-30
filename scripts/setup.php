@@ -99,7 +99,7 @@
 
 		// rclone_gui
 		if (isset($_POST['restart_rclone_gui'])) {
-			exec("sudo python3 $WORKING_DIR/start-rclone-gui.py True > /dev/null /dev/null 2>&1 &");
+			exec("sudo python3 $WORKING_DIR/start-rclone-gui.py > /dev/null 2>&1 &");
 			$SetupMessages .= '<div class="card" style="margin-top: 2em;">' . L::config_cloud_rclone_gui_restarted . '</div>';
 		}
 
@@ -1693,7 +1693,6 @@ CONFIGDATA;
 				<h3><?php echo L::config_cloud_rclone_gui_restart_header; ?></h3>
 					<input type="checkbox" id="restart_rclone_gui" name="restart_rclone_gui">
 					<label for="restart_rclone_gui"><?php echo L::config_cloud_rclone_gui_restart_label; ?></label><br />
-					<?php echo L::config_cloud_rclone_gui_restart_desc; ?>
 
 			</details>
 		</div>
