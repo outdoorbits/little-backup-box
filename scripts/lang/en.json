@@ -745,7 +745,7 @@
       "rclone": {
         "gui": {
           "header": "rclone GUI",
-          "open": "Open the rcloud GUI in a new window",
+          "open": "Open rclone GUI",
           "restart_header": "Restart rclone interface",
           "restart_label": "restart",
           "restarted": "The rclone UI has been restarted."

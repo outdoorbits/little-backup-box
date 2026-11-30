@@ -1676,7 +1676,7 @@ CONFIGDATA;
 						</table>
 
 				<h3><?php echo L::config_cloud_rclone_gui_header; ?></h3>
-					<a href="/frame.php?page=rclone_gui" target="_blank"><?php echo L::config_cloud_rclone_gui_open; ?></a>
+					<a href="/frame.php?page=rclone_gui"><?php echo L::config_cloud_rclone_gui_open; ?></a>
 					<p>
 						<?php
 							if (empty($config['conf_PASSWORD'])) {

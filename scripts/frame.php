@@ -36,13 +36,11 @@
 		$PROTOCOL	= "http://";
 	}
 
-	// rclone gui (own apache ports, see rclone-gui.conf)
-	$HOST_ONLY		= preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST']);
-	$RCLONE_BASE	= $PROTOCOL . $HOST_ONLY . ':' . (isset($_SERVER['HTTPS']) ? '8573' : '8572');
+	// rclone gui (proxied in the URL root, see rclone_gui.conf)
 	$RCLONE_PASS	= base64_decode($config['conf_PASSWORD']);
 	if ($RCLONE_PASS == '') {$RCLONE_PASS = 'lbb';}
-	$RCLONE_GUI_URL	= $RCLONE_BASE . '/login?' . http_build_query(
-		array('user' => 'lbb', 'pass' => $RCLONE_PASS, 'url' => $RCLONE_BASE . '/rclone-api/'),
+	$RCLONE_GUI_URL	= '/login?' . http_build_query(
+		array('user' => 'lbb', 'pass' => $RCLONE_PASS, 'url' => $PROTOCOL . $_SERVER['HTTP_HOST'] . '/rclone-api/'),
 		'', '&', PHP_QUERY_RFC3986
 	);
 
