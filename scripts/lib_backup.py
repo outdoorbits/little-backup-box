@@ -271,7 +271,7 @@ class progressmonitor(object):
 
 class reporter(object):
 	# collects information during the backup process and provides ready to use summarys
-	def __init__(self, lan, SourceStorageType, SourceService, SourceDeviceLbbDeviceID, TargetStorageType, TargetService, TargetDeviceLbbDeviceID, TransferMode, CheckSum, move_files, SyncLog=True):
+	def __init__(self, lan, SourceStorageType, SourceService, SourceDeviceLbbDeviceID, TargetStorageType, TargetService, TargetDeviceLbbDeviceID, TransferMode, CheckSum, move_files, SyncLog=True, Compress=None):
 
 		self.__lan						= lan
 
@@ -285,6 +285,7 @@ class reporter(object):
 
 		self.__TransferMode				= TransferMode
 		self.__CheckSum					= CheckSum
+		self.__Compress					= Compress
 
 		self.__move_files				= move_files
 
@@ -403,6 +404,9 @@ class reporter(object):
 
 		if self.__CheckSum and self.__TransferMode in ['rsync', 'rclone']:
 			self.mail_content_HTML	+= f"\n<p><b>{self.__lan.l('box_backup_mail_checksum_compared')}</b></p></br>\n"
+
+		if self.__TransferMode == 'rsync' and self.__Compress is not None:
+			self.mail_content_HTML	+= f"\n<p><b>{self.__lan.l('box_backup_mail_rsync_compressed' if self.__Compress else 'box_backup_mail_rsync_not_compressed')}</b></p></br>\n"
 
 
 		separator	= False
