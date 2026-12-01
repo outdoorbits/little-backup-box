@@ -390,7 +390,9 @@ class backup(object):
 			] + ExcludeOptions
 
 			if dry_run:
-				syncCommand	+= ['--one-way']
+				# compare sizes only: hashing every file already present at the target means reading the whole source
+				# (minutes on a Pi), while the result is only used to estimate the number of files to process
+				syncCommand	+= ['--one-way', '--size-only']
 
 		return(syncCommand)
 
