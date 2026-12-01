@@ -405,6 +405,7 @@ class storage(object):
 
 		return(Result.returncode == 0)
 
+
 	def __mount_internal(self):
 
 		# create path

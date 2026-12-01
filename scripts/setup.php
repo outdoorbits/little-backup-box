@@ -90,8 +90,11 @@
 
 		// keyboard
 		if (
-			(isset($_POST['conf_VIRTUAL_KEYBOARD_ENABLED']) != isset($_POST['conf_VIRTUAL_KEYBOARD_ENABLED_OLD'])) or
-			($_POST['conf_LANGUAGE'] != $_POST['conf_LANGUAGE_OLD'])
+			isset($_POST['conf_VIRTUAL_KEYBOARD_ENABLED_OLD']) and
+			(
+				((isset($_POST['conf_VIRTUAL_KEYBOARD_ENABLED'])?$_POST['conf_VIRTUAL_KEYBOARD_ENABLED']:"0") != (isset($_POST['conf_VIRTUAL_KEYBOARD_ENABLED_OLD'])?$_POST['conf_VIRTUAL_KEYBOARD_ENABLED_OLD']:"0")) or
+				($_POST['conf_LANGUAGE'] != $_POST['conf_LANGUAGE_OLD'])
+			)
 		) {
 			exec("sudo python3 " . $constants["const_WEB_ROOT_LBB"] . "/firefox-keyboard.py " . (isset($_POST['conf_VIRTUAL_KEYBOARD_ENABLED']) ? "enable --layout " . escapeshellarg($config['conf_LANGUAGE']) : "disable"));
 			$SetupMessages	.= popup(L::config_alert_keyboard_effect_after_reboot, POPUP_ALLOWED: true, ECHO_OUTPUT: false);
@@ -657,7 +660,7 @@ CONFIGDATA;
 
 				<div>
 					<h3><?php echo L::config_lang_header; ?></h3>
-						<typut type="hidden" name="conf_LANGUAGE_OLD" value="<?php echo $config["conf_LANGUAGE"]; ?>">
+						<input type="hidden" name="conf_LANGUAGE_OLD" value="<?php echo $config["conf_LANGUAGE"]; ?>">
 						<label for="conf_LANGUAGE"><?php echo L::config_lang_label; ?></label><br />
 							<select name="conf_LANGUAGE" id="conf_LANGUAGE">
 							<?php
@@ -1462,11 +1465,7 @@ CONFIGDATA;
 
 					<h3><?php echo L::config_screen_virtual_keyboard_enable_header; ?></h3>
 						<div>
-							<?php
-								if ($config['conf_VIRTUAL_KEYBOARD_ENABLED']=="1") {
-									print '<input type="hidden" name="conf_VIRTUAL_KEYBOARD_ENABLED_OLD" value="1">';
-								}
-							?>
+							<input type="hidden" name="conf_VIRTUAL_KEYBOARD_ENABLED_OLD" value="<?php echo $config['conf_VIRTUAL_KEYBOARD_ENABLED']=="1"?"on":"0"; ?>">
 							<input type="checkbox" id="conf_VIRTUAL_KEYBOARD_ENABLED" name="conf_VIRTUAL_KEYBOARD_ENABLED"<?php echo $config['conf_VIRTUAL_KEYBOARD_ENABLED']=="1"?" checked":""; ?>>
 							<label for="conf_VIRTUAL_KEYBOARD_ENABLED"><?php echo L::config_screen_virtual_keyboard_enable_label; ?></label><br />
 						</div>
