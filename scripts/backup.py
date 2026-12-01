@@ -288,6 +288,12 @@ class backup(object):
 				)
 			return(False)
 
+	def rsync_compression(self):
+		# rsync only: None if both devices are local (never compressed), else the configured setting
+		if self.TargetDevice.isLocal and self.SourceDevice.isLocal:
+			return(None)
+		return(bool(self.__setup.get_val('conf_RSYNC_COMPRESS')))
+
 	def get_syncCommand(self, TransferMode, SubPathAtSource, dry_run=False):
 
 		if TransferMode is None:
@@ -341,7 +347,7 @@ class backup(object):
 			# use compression for cloud syncs only, if enabled (photos are already compressed, so it mostly costs CPU)
 			if self.TargetDevice.isLocal and self.SourceDevice.isLocal:
 				syncCommand	+= ['--no-compress', '--whole-file']
-			elif self.__setup.get_val('conf_RSYNC_COMPRESS'):
+			elif self.rsync_compression():
 				syncCommand	+= ['--compress']
 			else:
 				syncCommand	+= ['--no-compress']
@@ -627,6 +633,7 @@ class backup(object):
 				TargetDeviceLbbDeviceID = self.TargetDevice.LbbDeviceID,
 				TransferMode			= 'gphoto2' if SourceStorageType == 'camera' else self.TransferMode,
 				CheckSum				= self.DoChecksum,
+				Compress				= self.rsync_compression(),
 				move_files				= self.move_files,
 				SyncLog					= self.__conf_LOG_SYNC
 			)
