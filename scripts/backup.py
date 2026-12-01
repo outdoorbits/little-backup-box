@@ -331,6 +331,8 @@ class backup(object):
 			# older rsync daemons reject --mkpath: rsync targets get their path from TargetDevice.rsync_create_path() instead
 			if self.TargetDevice.StorageType != 'cloud_rsync':
 				syncCommand	+= ['--mkpath']
+			else:
+				syncCommand	+= ['--omit-dir-times']
 
 			# checksum if configured
 			if self.DoChecksum and not dry_run:
@@ -707,6 +709,7 @@ class backup(object):
 
 					if not self.TargetDevice.rsync_create_path(os.path.join(self.TargetDevice.CloudBaseDir, self.SourceDevice.SubPathAtTarget)):
 						self.__reporter.add_error('Err.: Creating target path failed!')
+						continue
 
 					FilesToProcess, FilesToProcess_possible_more	= self.calculate_files_to_sync(SubPathAtSource)
 
