@@ -302,15 +302,14 @@ class backup(object):
 		syncCommand	= []
 
 		## excludes
-		# don't sync tims from local to cloud
-		excludeTIMS	= []
-		if self.SourceDevice.isLocal and not self.TargetDevice.isLocal:
-			excludeTIMS	= ['*/tims*']
-
-		excludePaths	= self.__const_VIEW_BANNED_PATHS + ['*.id', '*.lbbid', self.const_IMAGE_DATABASE_FILENAME] + excludeTIMS
+		excludePaths	= self.__const_VIEW_BANNED_PATHS + ['*.id', '*.lbbid', self.const_IMAGE_DATABASE_FILENAME]
 
 		if TransferMode	== 'rclone':
 			excludePaths	= [Path.replace('*', '**') for Path in excludePaths]
+
+		# don't sync tims from local to cloud: only directories named exactly 'tims', at any level (including the root)
+		if self.SourceDevice.isLocal and not self.TargetDevice.isLocal:
+			excludePaths	+= ['tims/**'] if TransferMode == 'rclone' else ['tims/']
 
 		ExcludeOptions	= []
 		for excludePath in excludePaths:
