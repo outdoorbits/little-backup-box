@@ -322,6 +322,10 @@ sudo umount "${const_MEDIA_DIR}/${const_MOUNTPOINT_TECH_NVME_SOURCE}" > /dev/nul
 sudo umount "${const_MEDIA_DIR}/${const_MOUNTPOINT_CLOUD_TARGET}" > /dev/null 2>&1
 sudo umount "${const_MEDIA_DIR}/${const_MOUNTPOINT_CLOUD_SOURCE}" > /dev/null 2>&1
 
+# copy background images in place
+sudo cp "${INSTALLER_DIR}/scripts/img/backgrounds/"* "${const_MEDIA_DIR}/${const_BACKGROUND_IMAGES_DIR}/lbb/"
+
+# set permissions
 sudo chown -R ${USER_WWW_DATA}:${USER_WWW_DATA} "${const_MEDIA_DIR}"
 sudo chmod -R 770 "${const_MEDIA_DIR}"
 
@@ -329,9 +333,6 @@ sudo setfacl -R \
 	-m u:${USER_WWW_DATA}:rwX,g:${USER_WWW_DATA}:rwX \
 	-d -m u:${USER_WWW_DATA}:rwX,g:${USER_WWW_DATA}:rwX \
 	"${const_MEDIA_DIR}"
-
-# move background images in place
-mv "${INSTALLER_DIR}/scripts/img/backgrounds/"* "${const_MEDIA_DIR}/${const_BACKGROUND_IMAGES_DIR}/lbb/"
 
 # add user www-data to sudoers
 sudo usermod -aG sudo ${USER_WWW_DATA}
@@ -523,8 +524,8 @@ sudo chmod 644 /etc/ssl/certs/little-backup-box.crt
 
 # Apache-config-files
 ## remove comitup apache integration from previous installation (will be integrated in little-backup-box.conf now)
-sudo a2dissite comitup
-sudo rm /etc/apache2/sites-available/comitup.conf
+sudo a2dissite comitup 2>/dev/null
+sudo rm /etc/apache2/sites-available/comitup.conf 2>/dev/null
 
 ## setup new files
 if [ "${SCRIPT_MODE}" = "install" ]; then
