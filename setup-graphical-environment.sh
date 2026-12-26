@@ -19,7 +19,6 @@
 
 # expected from calling script
 ## INSTALLER_DIR
-## SETUP
 
 # Don't start as root
 if [[ $EUID -eq 0 ]]; then
@@ -33,7 +32,7 @@ if [ ! -f "/usr/sbin/lightdm" ]; then
 fi
 
 # check if INSTALLER_DIR is set
-if [[ -z INSTALLER_DIR ]]; then
+if [[ -z "${INSTALLER_DIR:-}" ]]; then
 	echo "INSTALLER_DIR is not defined."
 	exit 1
 fi
@@ -105,7 +104,7 @@ sudo chmod -R 644 "${BG_DIR}/${BG_FILE}"
 sudo find /etc/xdg/pcmanfm/default -type f -name 'desktop-items-?.conf' -exec sed -i "s|^wallpaper=.*|wallpaper=${BG_DIR}/${BG_FILE}|" {} +
 
 # adapt firefox
-$INSTALLER_DIR/setup-firefox.sh
+( source "${INSTALLER_DIR}/setup-firefox.sh" )
 
 # set background and start browser in kiosk mode
 URL="http://localhost:8080"
@@ -115,11 +114,11 @@ cat <<EOF | sudo -u "${USER}" tee /home/${USER}/.config/labwc/autostart >/dev/nu
 
 # 1. Identify all connected displays
 # We look for 'connected' status but filter OUT anything named HDMI
-DETECTOR=\$(grep -l "connected" /sys/class/drm/card*-*/status | grep -v "HDMI")
+DETECTOR=\$(grep -lx "connected" /sys/class/drm/card*-*/status | grep -v "HDMI")
 
 # 2. Extract the card name
 # Example: /sys/class/drm/card2-SPI-1/status -> card2
-SPI_CARD_PATH=\$(echo "$DETECTOR" | head -n 1)
+SPI_CARD_PATH=\$(echo "\$DETECTOR" | head -n 1)
 SPI_CARD=\$(echo "\$SPI_CARD_PATH" | cut -d'/' -f5 | cut -d'-' -f1)
 
 # 3. Fallback and Debug

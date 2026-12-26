@@ -20,8 +20,6 @@
 
 # expected from calling script
 ## INSTALLER_DIR
-## SETUP
-## CONSTANTS
 
 set -euo pipefail
 
@@ -89,7 +87,8 @@ cat <<'EOF' | sudo -u "${USER}" tee "${CHROME_DIR}/userChrome.css" >/dev/null
 EOF
 
 # install on-screen-keyboard
-"$INSTALLER_DIR/install-firefox-keyboard.sh"
+( source "${INSTALLER_DIR}/install-firefox-keyboard.sh" )
+
 
 if [[ "${conf_VIRTUAL_KEYBOARD_ENABLED:-}" == [Tt][Rr][Uu][Ee] ]]; then
 	sudo python3 "${const_WEB_ROOT_LBB}/firefox-keyboard.py" enable ${conf_LANGUAGE}

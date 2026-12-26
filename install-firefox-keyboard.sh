@@ -62,11 +62,13 @@ download_with_fallback() {
 }
 
 prepare_dirs() {
-	rm -rf "${SRC_DIR}"
+	sudo rm -rf "${SRC_DIR}"
 
-	mkdir -p "${VENDOR_DIR}"
-	mkdir -p "${CONTENT_DIR}"
-	mkdir -p "${KEYS_DST_DIR}"
+	sudo mkdir -p "${VENDOR_DIR}"
+	sudo mkdir -p "${CONTENT_DIR}"
+	sudo mkdir -p "${KEYS_DST_DIR}"
+
+	sudo chown -R "$(id -un):$(id -gn)" "${SRC_DIR}"
 }
 
 download_kioskboard() {

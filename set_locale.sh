@@ -29,15 +29,15 @@ sudo LC_ALL=C LANG=C update-locale LANG=${TARGET_LOCALE}
 
 # Clean up system files that may still define old LC_* variables
 sudo sed -i -E '/^LC_/d' /etc/default/locale || true
-echo 'LANG=${TARGET_LOCALE}' | sudo tee /etc/default/locale >/dev/null
+echo "LANG=${TARGET_LOCALE}" | sudo tee /etc/default/locale >/dev/null
 
 # /etc/environment: remove old LC_* entries and enforce LANG=${TARGET_LOCALE}
 if grep -qE '^(LANG=|LC_)' /etc/environment 2>/dev/null; then
   sudo sed -i -E '/^LC_/d' /etc/environment
   if grep -q '^LANG=' /etc/environment; then
-    sudo sed -i -E 's/^LANG=.*/LANG=${TARGET_LOCALE}/' /etc/environment
+    sudo sed -i -E "s/^LANG=.*/LANG=${TARGET_LOCALE}/" /etc/environment
   else
-    echo 'LANG=${TARGET_LOCALE}' | sudo tee -a /etc/environment >/dev/null
+    echo "LANG=${TARGET_LOCALE}" | sudo tee -a /etc/environment >/dev/null
   fi
 fi
 
