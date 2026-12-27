@@ -30,6 +30,7 @@
 	include("sub-i18n-loader.php");
 
 	if (isset($_POST['form_sent'])) {
+		$backup_originals_only	= isset($_POST['backup_originals_only'])?"True":"False";
 		$move_files				= isset($_POST['move_files'])?"True":"False";
 		$rename_files			= isset($_POST['rename_files'])?"True":"False";
 		$generate_thumbnails	= isset($_POST['generate_thumbnails'])?"True":"False";
@@ -40,6 +41,7 @@
 		$preset_source			= isset($_POST['preset_source'])?$_POST['preset_source']:"";
 		$preset_target			= isset($_POST['preset_target'])?$_POST['preset_target']:"";
 	} else {
+		$backup_originals_only	= "False";
 		$move_files				= $config['conf_BACKUP_MOVE_FILES']?"True":"False";
 		$rename_files			= $config['conf_BACKUP_RENAME_FILES']?"True":"False";
 		$generate_thumbnails	= $config['conf_BACKUP_GENERATE_THUMBNAILS']?"True":"False";
@@ -141,6 +143,7 @@
 			}
 		}
     </script>
+
 </head>
 
 <?php
@@ -282,10 +285,13 @@
 				<div class='backupsection'>
 					<h4><?php echo L::main_backup_primary_header; ?></h4>
 						<h5><?php echo L::main_backup_primary_file_modifications; ?></h5>
+							<input type="checkbox" id="backup_originals_only" name="backup_originals_only" <?php echo $backup_originals_only=="True"?"checked":""; ?>>
+							<label for="backup_originals_only"><?php echo L::config_backup_originals_only_label; ?></label>
+
 							<table style='border: 0;'>
 
 								<tr>
-									<td style='padding-right: 10pt; vertical-align: top;'>
+									<td style='padding-left: 20pt; padding-right: 10pt; vertical-align: top;'>
 										<input type="checkbox" id="move_files" name="move_files" <?php echo $move_files=="True"?"checked":""; ?>>
 									</td>
 									<td>
@@ -294,7 +300,7 @@
 								</tr>
 
 								<tr>
-									<td style='padding-right: 10pt; vertical-align: top;'>
+									<td style='padding-left: 20pt; padding-right: 10pt; vertical-align: top;'>
 										<input type="checkbox" id="rename_files" name="rename_files" <?php echo $rename_files=="True"?"checked":""; ?>>
 									</td>
 									<td>
@@ -303,7 +309,7 @@
 								</tr>
 
 								<tr>
-									<td style='padding-right: 10pt; vertical-align: top;'>
+									<td style='padding-left: 20pt; padding-right: 10pt; vertical-align: top;'>
 										<input type="checkbox" id="generate_thumbnails" name="generate_thumbnails" <?php echo $generate_thumbnails=="True"?"checked":""; ?>>
 									</td>
 									<td>
@@ -312,7 +318,7 @@
 								</tr>
 
 								<tr>
-									<td style='padding-right: 10pt; vertical-align: top;'>
+									<td style='padding-left: 20pt; padding-right: 10pt; vertical-align: top;'>
 										<input type="checkbox" id="update_exif" name="update_exif" <?php echo $update_exif=="True"?"checked":""; ?>>
 									</td>
 									<td>
@@ -321,6 +327,27 @@
 								</tr>
 
 							</table>
+
+							<script>
+								(function () {
+									const originalsOnly = document.getElementById('backup_originals_only');
+									const dependentIds = ['move_files', 'rename_files', 'generate_thumbnails', 'update_exif'];
+
+									function updateDependentOptions() {
+										dependentIds.forEach(function (id) {
+											const checkbox = document.getElementById(id);
+											if (!checkbox) return;
+
+											const row = checkbox.closest('tr');
+											row.inert = originalsOnly.checked;
+											row.style.opacity = originalsOnly.checked ? '0.5' : '';
+										});
+									}
+
+									originalsOnly.addEventListener('change', updateDependentOptions);
+									updateDependentOptions();
+								})();
+							</script>
 
 						<h5><?php echo L::main_backup_primary_file_compare_mode; ?></h5>
 							<table style='border: 0;'>
@@ -497,7 +524,7 @@
 			}
 
 			shell_exec("sudo $WORKING_DIR/stop_backup.sh");
-			shell_exec("sudo python3 $WORKING_DIR/backup.py --SourceName " . escapeshellarg($_POST['SourceDevice']) . " --TargetName " . escapeshellarg($_POST['TargetDevice']) . " --move-files '$move_files' --rename-files '$rename_files' --force-sync-database False --generate-thumbnails '$generate_thumbnails' --update-exif '$update_exif' --checksum '$checksum' --device-identifier-preset-source " . escapeshellarg($preset_source) . " --device-identifier-preset-target " . escapeshellarg($preset_target) . " --telegram-chat-id " . escapeshellarg($_POST['conf_SOCIAL_TELEGRAM_CHAT_ID']) . " --matrix-room-id " . escapeshellarg($_POST['conf_SOCIAL_MATRIX_ROOM_ID']) . " --power-off $power_off_force $SecBackupArgs> /dev/null 2>&1 &");
+			shell_exec("sudo python3 $WORKING_DIR/backup.py --SourceName " . escapeshellarg($_POST['SourceDevice']) . " --TargetName " . escapeshellarg($_POST['TargetDevice']) . " --backup-originals-only '$backup_originals_only' --move-files '$move_files' --rename-files '$rename_files' --force-sync-database 'False' --generate-thumbnails '$generate_thumbnails' --update-exif '$update_exif' --checksum '$checksum' --device-identifier-preset-source " . escapeshellarg($preset_source) . " --device-identifier-preset-target " . escapeshellarg($preset_target) . " --telegram-chat-id " . escapeshellarg($_POST['conf_SOCIAL_TELEGRAM_CHAT_ID']) . " --matrix-room-id " . escapeshellarg($_POST['conf_SOCIAL_MATRIX_ROOM_ID']) . " --power-off $power_off_force $SecBackupArgs> /dev/null 2>&1 &");
 			popup(L::main_backup_backup . " " . $_POST['SourceDevice'] . " " . L::main_backup_to . " " . $_POST['TargetDevice'] . " ". L::main_backup_initiated. ".", $config["conf_POPUP_MESSAGES"]);
 		}
 

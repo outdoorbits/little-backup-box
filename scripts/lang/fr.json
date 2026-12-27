@@ -185,7 +185,8 @@
       "default_header2": "Mode de sauvegarde secondaire par défaut (sauvegardes réseau uniquement)",
       "default_label": "Sélectionnez le mode de sauvegarde par défaut :",
       "default_label2": "Sélectionnez un mode de sauvegarde secondaire par défaut à exécuter après le principal :",
-      "update_exif_desc": "Les nouveaux médias sans évaluation propre reçoivent l'évaluation standard. Si possible, celle-ci est inscrite dans le fichier d'origine ou dans un fichier annexe."
+      "update_exif_desc": "Les nouveaux médias sans évaluation propre reçoivent l'évaluation standard. Si possible, celle-ci est inscrite dans le fichier d'origine ou dans un fichier annexe.",
+      "originals_only_label": "Copier uniquement les fichiers originaux"
     },
     "imageviewer": {
       "section": "Visionneuse d'images View",

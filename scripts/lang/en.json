@@ -451,7 +451,8 @@
       "default_header2": "Default secondary backup mode (network backups only)",
       "default_label": "Select the default backup-mode:",
       "default_label2": "Select a secondary default backup-mode to run after the primary:",
-      "update_exif_desc": "New media without their own rating receive the standard rating. If possible, this is written to the original or a sidecar file."
+      "update_exif_desc": "New media without their own rating receive the standard rating. If possible, this is written to the original or a sidecar file.",
+      "originals_only_label": "Copy original files only"
     },
     "imageviewer": {
       "section": "Image viewer View",

@@ -57,6 +57,7 @@ class backup(object):
 		self,
 		SourceName,
 		TargetName,
+		backup_originals_only=False,
 		move_files='setup',
 		DoRenameFiles='setup',
 		ForceSyncDatabase=False,
@@ -108,12 +109,17 @@ class backup(object):
 		if self.DeviceIdentifierPresetTarget:
 			self.__log.message(f'Preset target: {self.DeviceIdentifierPresetTarget}')
 
+		# backup_originals_only
+		self.backup_originals_only							= backup_originals_only
+
 		# move files
 		self.move_files										= move_files if move_files != 'setup' else self.__setup.get_val('conf_BACKUP_MOVE_FILES')
+		self.move_files										= False if self.backup_originals_only else self.move_files
 
 		# rename files
 		self.DoRenameFiles									= DoRenameFiles if DoRenameFiles != 'setup' else self.__setup.get_val('conf_BACKUP_RENAME_FILES')
 		self.DoRenameFiles									= self.DoRenameFiles or (self.SourceStorageType == 'rename')
+		self.DoRenameFiles									= False if self.backup_originals_only else self.DoRenameFiles
 
 		# secondary backup
 		self.SecondaryBackupFollows							= SecondaryBackupFollows
@@ -121,6 +127,7 @@ class backup(object):
 		# thumbnails
 		self.DoGenerateThumbnails 								= DoGenerateThumbnails if DoGenerateThumbnails != 'setup' else self.__setup.get_val('conf_BACKUP_GENERATE_THUMBNAILS')
 		self.DoGenerateThumbnails								= self.DoGenerateThumbnails or (self.SourceStorageType == 'thumbnails')
+		self.DoGenerateThumbnails								= False if self.backup_originals_only else self.DoGenerateThumbnails
 
 		self.DoGenerateThumbnails_primary	= self.DoGenerateThumbnails and not shiftGenerateThumbnails
 		self.DoGenerateThumbnails_secondary	= self.DoGenerateThumbnails and shiftGenerateThumbnails
@@ -128,6 +135,7 @@ class backup(object):
 		# exif
 		self.DoUpdateEXIF									= DoUpdateEXIF if DoUpdateEXIF != 'setup' else self.__setup.get_val('conf_BACKUP_UPDATE_EXIF')
 		self.DoUpdateEXIF									= self.DoUpdateEXIF or (self.SourceStorageType == 'exif')
+		self.DoUpdateEXIF									= False if self.backup_originals_only else self.DoUpdateEXIF
 
 		# checksum
 		self.DoChecksum										= DoChecksum if DoChecksum != 'setup' else self.__setup.get_val('conf_BACKUP_CHECKSUM')
@@ -135,6 +143,7 @@ class backup(object):
 		# sync database
 		self.ForceSyncDatabase								= ForceSyncDatabase
 		self.ForceSyncDatabase								= self.ForceSyncDatabase or (self.SourceStorageType == 'database') or self.move_files or self.DoGenerateThumbnails or self.DoUpdateEXIF
+		self.ForceSyncDatabase								= False if self.backup_originals_only else self.ForceSyncDatabase
 
 		# Telegram
 		self.TelegramChatID									= TelegramChatID if TelegramChatID else self.__setup.get_val('conf_SOCIAL_TELEGRAM_CHAT_ID')
@@ -308,7 +317,7 @@ class backup(object):
 			excludePaths	= [Path.replace('*', '**') for Path in excludePaths]
 
 		# don't sync tims from local to cloud: only directories named exactly 'tims', at any level (including the root)
-		if self.SourceDevice.isLocal and not self.TargetDevice.isLocal:
+		if (self.SourceDevice.isLocal and not self.TargetDevice.isLocal) or self.backup_originals_only:
 			excludePaths	+= ['tims/**'] if TransferMode == 'rclone' else ['tims/']
 
 		ExcludeOptions	= []
@@ -1739,6 +1748,14 @@ if __name__ == "__main__":
 	)
 
 	parser.add_argument(
+		'--backup-originals-only',
+		'-originals-only',
+		required	= False,
+		default		= 'False',
+		help		= 'Copy original files only (skip thumbnails and database-operations)? [\'True\', \'False\']'
+	)
+
+	parser.add_argument(
 		'--move-files',
 		'-move',
 		required	= False,
@@ -1856,14 +1873,15 @@ if __name__ == "__main__":
 
 	# clean boolean args
 
-	args['move_files']			= args['move_files'].lower() == 'true'			if args['move_files'] != 'setup'			else 'setup'
-	args['move_files2']			= args['move_files2'].lower() == 'true'			if args['move_files2'] != 'setup'			else 'setup'
-	args['force_sync_database']	= args['force_sync_database'].lower() == 'true'
-	args['rename_files']		= args['rename_files'].lower() == 'true'		if args['rename_files'] != 'setup'			else 'setup'
-	args['generate_thumbnails']	= args['generate_thumbnails'].lower() == 'true'	if args['generate_thumbnails'] != 'setup'	else 'setup'
-	args['update_exif']			= args['update_exif'].lower() == 'true'			if args['update_exif'] != 'setup'			else 'setup'
-	args['checksum']			= args['checksum'].lower() == 'true'			if args['checksum'] != 'setup'				else 'setup'
-	args['power_off']			= args['power_off'].lower() == 'true'			if args['power_off'] != 'setup'				else 'setup'
+	args['backup_originals_only']	= args['backup_originals_only'].lower() == 'true'
+	args['move_files']				= args['move_files'].lower() == 'true'					if args['move_files'] != 'setup'			else 'setup'
+	args['move_files2']				= args['move_files2'].lower() == 'true'					if args['move_files2'] != 'setup'			else 'setup'
+	args['force_sync_database']		= args['force_sync_database'].lower() == 'true'
+	args['rename_files']			= args['rename_files'].lower() == 'true'				if args['rename_files'] != 'setup'			else 'setup'
+	args['generate_thumbnails']		= args['generate_thumbnails'].lower() == 'true'			if args['generate_thumbnails'] != 'setup'	else 'setup'
+	args['update_exif']				= args['update_exif'].lower() == 'true'					if args['update_exif'] != 'setup'			else 'setup'
+	args['checksum']				= args['checksum'].lower() == 'true'					if args['checksum'] != 'setup'				else 'setup'
+	args['power_off']				= args['power_off'].lower() == 'true'					if args['power_off'] != 'setup'				else 'setup'
 
 	SecondaryBackupFollows	= (
 		(not args['SecSourceName'] is None) and \
@@ -1887,6 +1905,7 @@ if __name__ == "__main__":
 	backup_primary	= backup(
 		SourceName							= args['SourceName'],
 		TargetName							= args['TargetName'],
+		backup_originals_only				= args['backup_originals_only'],
 		move_files							= args['move_files'],
 		ForceSyncDatabase					= args['force_sync_database'],
 		DoRenameFiles						= args['rename_files'],

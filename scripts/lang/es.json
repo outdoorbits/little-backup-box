@@ -185,7 +185,8 @@
       "default_header2": "Modo de respaldo secundario predeterminado (solo respaldos de red)",
       "default_label": "Seleccione el modo de copia de seguridad predeterminado:",
       "default_label2": "Seleccione un modo de copia de seguridad predeterminado secundario para ejecutar después del principal:",
-      "update_exif_desc": "Los nuevos archivos multimedia que no tienen su propia calificación reciben la calificación estándar. Si es posible, esta se escribe en el archivo original o en un archivo adjunto."
+      "update_exif_desc": "Los nuevos archivos multimedia que no tienen su propia calificación reciben la calificación estándar. Si es posible, esta se escribe en el archivo original o en un archivo adjunto.",
+      "originals_only_label": "Copiar solo los archivos originales"
     },
     "imageviewer": {
       "section": "Visor de imágenes View",
