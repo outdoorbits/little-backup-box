@@ -307,13 +307,17 @@
       "preset_source_label": "Set source partition",
       "preset_partition_auto": "automatic selection",
       "stopped": "Backup aborted",
-      "primary": "Primary backup",
       "secondary": "Secondary backup",
       "general": "General",
       "secondary_label": "Should a cloud backup be performed after the primary backup?",
       "on": "on",
       "rename_checkbox_label": "Rename files (only for local storage)",
-      "checksum_checkbox_label": "Compare checksums of files already existing on the target (instead of file size and timestamp)?"
+      "checksum_checkbox_label": "Compare files already present on the target by checksum? (Slower; otherwise only file size and timestamp are compared.)",
+      "primary": {
+        "header": "Primary backup",
+        "file_modifications": "File modifications (If one of these options is selected, the database is also synchronized.)",
+        "file_compare_mode": "Method of file comparison between source and target"
+      }
     },
     "logout_button": "Logout",
     "nvme_button": "NVMe SSD",

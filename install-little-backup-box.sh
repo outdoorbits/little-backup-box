@@ -465,7 +465,7 @@ sudo DEBIAN_FRONTEND=noninteractive \
 PHP_VERSION=$(php -v | head -n 1 | cut -d " " -f 2 | cut -f1-2 -d".")
 
 #disable apache php
-sudo a2dismod php*
+sudo a2dismod php* 2>/dev/null
 
 #disable apache prefork module
 sudo a2dismod mpm_prefork

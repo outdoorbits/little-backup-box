@@ -280,55 +280,61 @@
 				</div>
 
 				<div class='backupsection'>
-					<h4><?php echo L::main_backup_primary; ?></h4>
-					<table style='border: 0;'>
+					<h4><?php echo L::main_backup_primary_header; ?></h4>
+						<h5><?php echo L::main_backup_primary_file_modifications; ?></h5>
+							<table style='border: 0;'>
 
-						<tr>
-							<td style='padding-right: 10pt; vertical-align: top;'>
-								<input type="checkbox" id="move_files" name="move_files" <?php echo $move_files=="True"?"checked":""; ?>>
-							</td>
-							<td>
-								<label for="move_files"><?php echo L::config_backup_move_files_label; ?></label>
-							</td>
-						</tr>
+								<tr>
+									<td style='padding-right: 10pt; vertical-align: top;'>
+										<input type="checkbox" id="move_files" name="move_files" <?php echo $move_files=="True"?"checked":""; ?>>
+									</td>
+									<td>
+										<label for="move_files"><?php echo L::config_backup_move_files_label; ?></label>
+									</td>
+								</tr>
 
-						<tr>
-							<td style='padding-right: 10pt; vertical-align: top;'>
-								<input type="checkbox" id="rename_files" name="rename_files" <?php echo $rename_files=="True"?"checked":""; ?>>
-							</td>
-							<td>
-								<label for="rename_files"><?php echo L::main_backup_rename_checkbox_label; ?> <a title="<?php echo L::config_backup_rename_warning; ?>">&#x1F6C8;</a></label>
-							</td>
-						</tr>
+								<tr>
+									<td style='padding-right: 10pt; vertical-align: top;'>
+										<input type="checkbox" id="rename_files" name="rename_files" <?php echo $rename_files=="True"?"checked":""; ?>>
+									</td>
+									<td>
+										<label for="rename_files"><?php echo L::main_backup_rename_checkbox_label; ?> <a title="<?php echo L::config_backup_rename_warning; ?>">&#x1F6C8;</a></label>
+									</td>
+								</tr>
 
-						<tr>
-							<td style='padding-right: 10pt; vertical-align: top;'>
-								<input type="checkbox" id="generate_thumbnails" name="generate_thumbnails" <?php echo $generate_thumbnails=="True"?"checked":""; ?>>
-							</td>
-							<td>
-								<label for="generate_thumbnails"><?php echo L::main_backup_generate_thumbnails_checkbox_label; ?></label>
-							</td>
-						</tr>
+								<tr>
+									<td style='padding-right: 10pt; vertical-align: top;'>
+										<input type="checkbox" id="generate_thumbnails" name="generate_thumbnails" <?php echo $generate_thumbnails=="True"?"checked":""; ?>>
+									</td>
+									<td>
+										<label for="generate_thumbnails"><?php echo L::main_backup_generate_thumbnails_checkbox_label; ?></label>
+									</td>
+								</tr>
 
-						<tr>
-							<td style='padding-right: 10pt; vertical-align: top;'>
-								<input type="checkbox" id="update_exif" name="update_exif" <?php echo $update_exif=="True"?"checked":""; ?>>
-							</td>
-							<td>
-								<label for="update_exif"><?php echo L::main_backup_update_exif_checkbox_label; ?></label>
-							</td>
-						</tr>
+								<tr>
+									<td style='padding-right: 10pt; vertical-align: top;'>
+										<input type="checkbox" id="update_exif" name="update_exif" <?php echo $update_exif=="True"?"checked":""; ?>>
+									</td>
+									<td>
+										<label for="update_exif"><?php echo L::main_backup_update_exif_checkbox_label; ?></label>
+									</td>
+								</tr>
 
-						<tr>
-							<td style='padding-right: 10pt; vertical-align: top;'>
-								<input type="checkbox" id="checksum" name="checksum" <?php echo $checksum=="True"?"checked":""; ?>>
-							</td>
-							<td>
-								<label for="checksum"><?php echo L::main_backup_checksum_checkbox_label; ?></label>
-							</td>
-						</tr>
+							</table>
 
-					</table>
+						<h5><?php echo L::main_backup_primary_file_compare_mode; ?></h5>
+							<table style='border: 0;'>
+
+								<tr>
+									<td style='padding-right: 10pt; vertical-align: top;'>
+										<input type="checkbox" id="checksum" name="checksum" <?php echo $checksum=="True"?"checked":""; ?>>
+									</td>
+									<td>
+										<label for="checksum"><?php echo L::main_backup_checksum_checkbox_label; ?></label>
+									</td>
+								</tr>
+
+							</table>
 
 					<?php
 						unset($Partitions);

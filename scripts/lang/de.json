@@ -52,13 +52,17 @@
       "preset_source_label": "Quellpartition festlegen",
       "preset_partition_auto": "automatische Auswahl",
       "stopped": "Backup abgebrochen",
-      "primary": "Primäres Backup",
       "secondary": "Sekundärs Backup",
       "general": "Allgemein",
       "secondary_label": "Soll nach dem primären Backup ein Cloud-Backup durchgeführt werden?",
       "on": "auf",
       "rename_checkbox_label": "Dateien umbenennen (nur für lokale Speicher)",
-      "checksum_checkbox_label": "Checksummen bereits auf dem Ziel vorhandener Dateien vergleichen (anstelle der Dateigröße und dem Zeitstempel)?"
+      "checksum_checkbox_label": "Bereits am Ziel vorhandene Dateien per Prüfsumme vergleichen? (Langsamer; sonst werden nur Dateigröße und Zeitstempel verglichen.)",
+      "primary": {
+        "header": "Primäres Backup",
+        "file_modifications": "Datei-Modifikationen (Ist eine der Optionen gewählt, wird auch die Datenbank synchronisiert.)",
+        "file_compare_mode": "Art des Datei-Vergleichs zwischen Quelle und Ziel"
+      }
     },
     "logout_button": "Ausloggen",
     "nvme_button": "NVMe SSD",

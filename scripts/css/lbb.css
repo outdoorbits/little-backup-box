@@ -431,3 +431,7 @@ background-color: var(--cmed);
 .backup-buttons {
 	margin: 10px;
 }
+
+h5, .h5 {
+  font-size: 1.1rem;
+}

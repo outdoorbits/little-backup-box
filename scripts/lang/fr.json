@@ -52,13 +52,17 @@
       "preset_source_label": "Définir la partition source",
       "preset_partition_auto": "sélection automatique",
       "stopped": "Sauvegarde abandonnée",
-      "primary": "Sauvegarde principale",
       "secondary": "Sauvegarde secondaire",
       "general": "Général",
       "secondary_label": "Une sauvegarde cloud doit-elle être effectuée après la sauvegarde principale?",
       "on": "sur",
       "rename_checkbox_label": "Renommer les fichiers (uniquement pour le stockage local)",
-      "checksum_checkbox_label": "Comparer les sommes de contrôle des fichiers déjà présents sur la destination (au lieu de la taille du fichier et de l'horodatage) ?"
+      "checksum_checkbox_label": "Comparer par somme de contrôle les fichiers déjà présents sur la destination ? (Plus lent ; sinon, seuls la taille et l'horodatage sont comparés.)",
+      "primary": {
+        "header": "Sauvegarde principale",
+        "file_modifications": "Modifications de fichiers (Si l'une de ces options est sélectionnée, la base de données est également synchronisée.)",
+        "file_compare_mode": "Méthode de comparaison des fichiers entre la source et la destination"
+      }
     },
     "logout_button": "Se déconnecter",
     "nvme_button": "NVMe SSD",

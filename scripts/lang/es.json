@@ -52,13 +52,17 @@
       "preset_source_label": "Establecer partición de origen",
       "preset_partition_auto": "Selección automática",
       "stopped": "Copia se cancelada",
-      "primary": "Ejecución principal",
       "secondary": "Ejecución secundaria",
       "general": "General",
       "secondary_label": "¿Se debe realizar una copia de seguridad en la nube después de la copia de seguridad principal?",
       "on": "en",
       "rename_checkbox_label": "Cambiar el nombre de los archivos (solo para almacenamiento local)",
-      "checksum_checkbox_label": "¿Comparar las sumas de comprobación de los archivos que ya están presentes en el destino (en lugar del tamaño del archivo y la marca de tiempo)?"
+      "checksum_checkbox_label": "¿Comparar mediante suma de comprobación los archivos ya existentes en el destino? (Más lento; de lo contrario, solo se comparan el tamaño y la marca de tiempo.)",
+      "primary": {
+        "header": "Ejecución principal",
+        "file_modifications": "Modificaciones de archivos (Si se selecciona una de estas opciones, también se sincroniza la base de datos.)",
+        "file_compare_mode": "Método de comparación de archivos entre origen y destino"
+      }
     },
     "logout_button": "Cerrar sesión",
     "nvme_button": "NVMe SSD",
