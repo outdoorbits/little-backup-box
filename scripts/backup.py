@@ -1937,6 +1937,7 @@ if __name__ == "__main__":
 		backup(
 			SourceName						= args['SecSourceName'],
 			TargetName						= args['SecTargetName'],
+			backup_originals_only			= args['backup_originals_only'],
 			move_files						= args['move_files2'],
 			ForceSyncDatabase				= False,
 			DoRenameFiles					= False,
