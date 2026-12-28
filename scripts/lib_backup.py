@@ -303,8 +303,6 @@ class reporter(object):
 		self.mail_content_PLAIN			= ''
 		self.mail_content_HTML			= ''
 
-		self.display_summary			= []
-
 	def new_folder(self, Folder):
 		if not Folder:
 			Folder		= '/'
@@ -537,30 +535,33 @@ class reporter(object):
 		self.mail_subject	+= self.__lan.l('box_backup_mail_backup_complete') if BackupComplete else self.__lan.l('box_backup_mail_error')
 		self.mail_subject	+= f" {SourceDeviceDetails} -> {TargetDeviceDetails}"
 
-	def prepare_display_summary(self):
-		# provides self.display_summary
+	def display_summary(self):
 
-		FailedTriesCountAll	= 0
-		FilesToProcess	= 0
-		FilesProcessed	= 0
-		Errors			= []
-		ErrorMessages	= []
-		Completed		= True
+		FailedTriesCountAll				= 0
+		FilesToProcess					= 0
+		FilesToProcess_possible_more	= False
+		FilesProcessed					= 0
+		Errors							= []
+		ErrorMessages					= []
+		Completed						= bool(self.__BackupReports)
+		summary							= []
+
 		for Folder in self.__BackupReports:
 
-			Completed	= True if Completed and not self.__BackupReports[Folder][-1]['Errors'] else False
+			Completed	= bool(Completed and self.__BackupReports[Folder] and not self.__BackupReports[Folder][-1]['Errors'])
 
-			TriesCount		= 0
 			FilesToProcessReport	= 0
-			for Report in (self.__BackupReports[Folder]): # tries
+			FilesProcessedReport	= 0
+			for Report in self.__BackupReports[Folder]: # tries
 
-				TriesCount		+= 1
+				FilesToProcessReport	= max(FilesToProcessReport, Report['FilesToProcess'])
 
-				if Report['FilesToProcess'] > FilesToProcessReport and TriesCount == 1:
-					FilesToProcessReport	= Report['FilesToProcess']
-
-				if Report['FilesProcessed'] > 0:
-					FilesProcessed	+= Report['FilesProcessed']
+				if self.__TransferMode == 'gphoto2':
+					# every try counts all files, including skipped ones
+					FilesProcessedReport	= max(FilesProcessedReport, Report['FilesProcessed'])
+				else:
+					# every try counts newly copied files only
+					FilesProcessedReport	+= max(0, Report['FilesProcessed'])
 
 				if Report['Errors']:
 					FailedTriesCountAll	+= 1
@@ -568,27 +569,35 @@ class reporter(object):
 					for Error in Report['Errors']:
 						Errors	+= [f"{Report['SyncReturnCode']}:{Error}"]
 
+				if Report['FilesToProcess_possible_more']:
+					FilesToProcess_possible_more	= True
+
 			FilesToProcess	+= FilesToProcessReport
+			FilesProcessed	+= FilesProcessedReport
 
 		if Completed:
-			self.display_summary.append(f":{self.__lan.l('box_backup_complete')}.")
+			summary.append(f":{self.__lan.l('box_backup_complete')}.")
 		else:
-			#remove duplicates in Errors
-			Errors	= list(dict.fromkeys(Errors))
-
 			for Error in Errors:
-				ErrorSign	= Error.split(':',1)[1]
+				ReturnCode, ErrorSign	= Error.split(':', 1)
+
 				if ErrorSign == 'Err.: Lost device!':
-					self.display_summary	+= [f":{self.__lan.l('box_backup_lost_device')}."]
+					ErrorMessages.append(f":{self.__lan.l('box_backup_lost_device')}.")
 				elif ErrorSign == 'Err.: Files missing!':
-					self.display_summary	+= [f":{self.__lan.l('box_backup_files_missing')}."]
+					ErrorMessages.append(f":{self.__lan.l('box_backup_files_missing')}.")
 				elif ErrorSign == 'Exception':
-					self.display_summary	+= [f":{self.sync_return_code_decoder(Error.split(':',1)[0])}"]
+					ErrorMessages.append(f":{self.sync_return_code_decoder(ReturnCode)}")
+				else:
+					ErrorMessages.append(f":{ErrorSign}")
 
-		self.display_summary.append(f":{FilesProcessed} {self.__lan.l('box_backup_of')} {FilesToProcess}{'+' if Report['FilesToProcess_possible_more'] else ''} {self.__lan.l('box_backup_files_copied')}")
-		self.display_summary.append(f":{FailedTriesCountAll} {self.__lan.l('box_backup_failed_attempts')}")
-		self.display_summary.append(f":{self.__lan.l(f'box_backup_report_time_elapsed')}: {self.get_time_elapsed()}")
+			# remove duplicates, keep order
+			summary	+= list(dict.fromkeys(ErrorMessages))
 
+		summary.append(f":{FilesProcessed} {self.__lan.l('box_backup_of')} {FilesToProcess}{'+' if FilesToProcess_possible_more else ''} {self.__lan.l('box_backup_files_copied')}")
+		summary.append(f":{FailedTriesCountAll} {self.__lan.l('box_backup_failed_attempts')}")
+		summary.append(f":{self.__lan.l('box_backup_report_time_elapsed')}: {self.get_time_elapsed()}")
+
+		return(summary)
 
 	def sync_return_code_decoder(self,Code):
 

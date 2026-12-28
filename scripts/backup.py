@@ -1672,8 +1672,7 @@ class backup(object):
 		if self.__reporter is None:
 			display_summary	= []
 		else:
-			self.__reporter.prepare_display_summary()
-			display_summary	= self.__reporter.display_summary
+			display_summary	= self.__reporter.display_summary()
 
 		self.__cleanup()
 
