@@ -34,7 +34,11 @@ class idletime(object):
 		self.ApacheAccessLogfile				= '/var/log/apache2/lbb-access.log'
 		self.ApacheRcloneAccessLogfile			= '/var/log/apache2/rclone-access.log'
 		self.proftpdAccessLogfile				= '/var/log/proftpd/proftpd.log'
-		self.smbdAccessLogfile					= '/var/log/samba/smb.log'
+		self.smbdAccessLogfile					= '/var/log/samba/log.smbd'
+
+		# clock jump detection, file is lost on reboot
+		self.ClockOffsetFile					= '/run/lbb_idletime_clock_offset'
+		self.ClockJumpToleranceSec				= 10
 
 		#objects
 		self.__setup	= lib_setup.setup()
@@ -47,6 +51,40 @@ class idletime(object):
 		self.const_CMD_RUNNER_LOCKFILE	= self.__setup.get_val('const_CMD_RUNNER_LOCKFILE')
 		self.const_IDLETIME_LOCKFILE	= self.__setup.get_val('const_IDLETIME_LOCKFILE')
 
+	def __clock_jumped(self, CompareTime):
+		# uptime is independent of the system clock, so (clock - uptime) only changes if the clock is set
+		ClockOffset	= CompareTime - lib_system.get_uptime_sec()
+
+		try:
+			with open(self.ClockOffsetFile, 'r') as f:
+				ClockOffsetOld	= float(f.read())
+		except (OSError, ValueError):
+			ClockOffsetOld	= ClockOffset
+
+		with open(self.ClockOffsetFile, 'w') as f:
+			f.write(str(ClockOffset))
+
+		return(abs(ClockOffset - ClockOffsetOld) > self.ClockJumpToleranceSec)
+
+	def __repair_logfile_timestamps(self, CompareTime, ClockJumped):
+		# restart idletime if the clock was set or if a timestamp is in the future
+		for Logfile in [
+			self.const_LOGFILE,
+			self.ApacheAccessLogfile,
+			self.ApacheRcloneAccessLogfile,
+			self.proftpdAccessLogfile,
+			self.smbdAccessLogfile
+		]:
+			if not os.path.isfile(Logfile):
+				continue
+
+			# timestamp in the future, e.g. clock was set back before the first run after boot
+			InFuture	= os.stat(Logfile).st_mtime > CompareTime + self.ClockJumpToleranceSec
+
+			# clock set forward: logfiles look too old, clock set back: logfiles are in the future
+			if ClockJumped or InFuture:
+				os.utime(Logfile)
+
 	def check(self):
 		if self.conf_POWER_OFF_IDLE_TIME == 0:
 			return('idletime not configured')
@@ -55,12 +93,18 @@ class idletime(object):
 
 		CompareTime	= time.time()
 
+		# system clock changed?
+		ClockJumped	= self.__clock_jumped(CompareTime)
+		self.__repair_logfile_timestamps(CompareTime, ClockJumped)
+		if ClockJumped:
+			return('idletime: system clock changed, idletime restarted')
+
 		# lockfile idletime
 		if os.path.isfile(self.const_IDLETIME_LOCKFILE):
 			return(f'idletime: Blocked by lockfile {self.const_IDLETIME_LOCKFILE}')
 
 		# uptime
-		UpTime	= lib_system.get_uptime_sec()
+		UpTime						= lib_system.get_uptime_sec()
 		if UpTime < IdleSecToPowerOff:
 			return(f'idletime: uptime < idletime ({UpTime}s < {IdleSecToPowerOff}s)')
 
@@ -92,7 +136,7 @@ class idletime(object):
 		# check processes
 		for process in [
 			['--exact',	'rsync'],
-			['--exact',	'gphoto2'],
+			['--full',	'^[^ ]*gphoto2 --camera'],	# ignore "--auto-detect" (backup waiting for source)
 			['--full',	'rclone check'],
 			['--full',	'rclone copy'],
 			['--full',	'rclone move']
