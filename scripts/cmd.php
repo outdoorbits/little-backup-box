@@ -96,6 +96,11 @@ $CMD			= isset($INPUT['CMD']) ? $INPUT['CMD'] : '';
 $PARAM1			= isset($INPUT['PARAM1']) ? $INPUT['PARAM1'] : '';
 $PARAM2			= isset($INPUT['PARAM2']) ? $INPUT['PARAM2'] : '';
 
+if (!in_array($PARAM1, ['', '-', ' '], true) and !preg_match('/^[a-zA-Z0-9]+$/D', $PARAM1)) {
+	http_response_code(400);
+	exit('Invalid PARAM1');
+}
+
 switch($CMD) {
 	case 'update':
 		$CMD_HEADER			= L::cmd_update_header;
@@ -132,7 +137,7 @@ switch($CMD) {
 	case 'format':
 		$CMD_HEADER			= L::cmd_format_header;
 		$INFO_TEXT			= L::cmd_format_warning;
-		$CMD_DESCRIPTION	= L::cmd_format_description.": <ul class='danger'><li>" . L::cmd_format_header . ": " . $PARAM1 . " &rarr; " . $PARAM2 . "</li></ul>";
+		$CMD_DESCRIPTION	= L::cmd_format_description.": <ul class='danger'><li>" . L::cmd_format_header . ": " . htmlspecialchars($PARAM1) . " &rarr; " . htmlspecialchars($PARAM2) . "</li></ul>";
 		$PASSWORD_REQ		= True;
 		$ALLOW_MAIL_RESULT	= True;
 		break;
@@ -148,7 +153,7 @@ switch($CMD) {
 			case 'f3probe_non_destructive':
 				$CMD_HEADER			= L::cmd_f3_header;
 				$INFO_TEXT			= L::cmd_f3_warning_non_destructive;
-				$CMD_DESCRIPTION	= L::cmd_f3_description.": <ul class='danger'><li>" . L::cmd_f3_header . ": " . $PARAM1 . " &rarr; " . L::cmd_f3_description_non_destructive . "</li></ul>";
+				$CMD_DESCRIPTION	= L::cmd_f3_description.": <ul class='danger'><li>" . L::cmd_f3_header . ": " . htmlspecialchars($PARAM1) . " &rarr; " . L::cmd_f3_description_non_destructive . "</li></ul>";
 				$PASSWORD_REQ		= True;
 				$ALLOW_MAIL_RESULT	= True;
 				break;
@@ -156,7 +161,7 @@ switch($CMD) {
 			case 'f3probe_destructive':
 				$CMD_HEADER			= L::cmd_f3_header;
 				$INFO_TEXT			= L::cmd_f3_warning_destructive;
-				$CMD_DESCRIPTION	= L::cmd_f3_description.": <ul class='danger'><li>" . L::cmd_f3_header . ": " . $PARAM1 . " &rarr; " . L::cmd_f3_description_destructive . "</li></ul>";
+				$CMD_DESCRIPTION	= L::cmd_f3_description.": <ul class='danger'><li>" . L::cmd_f3_header . ": " . htmlspecialchars($PARAM1) . " &rarr; " . L::cmd_f3_description_destructive . "</li></ul>";
 				$PASSWORD_REQ		= True;
 				$ALLOW_MAIL_RESULT	= True;
 				break;
@@ -215,11 +220,11 @@ if (isset($CMD_HEADER)) {
 // 			password check necessary
 			if (base64_decode($config['conf_PASSWORD']) != "") {
 	?>
-			<form action="<?php echo $_SERVER['PHP_SELF'] ?>" method="POST">
+			<form action="<?php echo htmlspecialchars($_SERVER['SCRIPT_NAME']); ?>" method="POST">
 				<input type="hidden" name="BACK_URL" value="<?php echo htmlspecialchars($BACK_URL); ?>">
-				<input type="hidden" name="CMD" value="<?php echo $CMD; ?>">
-				<input type="hidden" name="PARAM1" value="<?php echo $PARAM1; ?>">
-				<input type="hidden" name="PARAM2" value="<?php echo $PARAM2; ?>">
+				<input type="hidden" name="CMD" value="<?php echo htmlspecialchars($CMD); ?>">
+				<input type="hidden" name="PARAM1" value="<?php echo htmlspecialchars($PARAM1); ?>">
+				<input type="hidden" name="PARAM2" value="<?php echo htmlspecialchars($PARAM2); ?>">
 
 				<div class="card" style="margin-top: 2em;">
 
@@ -330,7 +335,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 				}
 
 				$COMMAND_LINE	=  "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_fsck_start1 . "' ':" . L::box_cmd_fsck_start2 . "' " . escapeshellarg(":" . $PARAM2);
-				$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+				$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 				$COMMAND_LINE	.= ";echo ''";
 				$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 				$COMMAND_LINE	.= ";echo ''";
@@ -344,7 +349,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "mkfs.vfat -v -I -F32 ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_format_start1 . "' ".escapeshellarg(":".$PARAM1.": ".$PARAM2)." ':" . L::box_cmd_format_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -362,7 +367,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "mkfs.exfat ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_format_start1 . "' ".escapeshellarg(":".$PARAM1.": ".$PARAM2)." ':" . L::box_cmd_format_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -380,7 +385,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "mkfs.ntfs --enable-compression --force --verbose ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_format_start1 . "' ".escapeshellarg(":".$PARAM1.": ".$PARAM2)." ':" . L::box_cmd_format_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -398,7 +403,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "mkfs.ntfs --force --verbose ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_format_start1 . "' ".escapeshellarg(":".$PARAM1.": ".$PARAM2)." ':" . L::box_cmd_format_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -416,7 +421,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "mkfs.ext4 -v -F ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_format_start1 . "' ".escapeshellarg(":".$PARAM1.": ".$PARAM2)." ':" . L::box_cmd_format_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -434,7 +439,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "mkfs.ext3 -v -F ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_format_start1 . "' ".escapeshellarg(":".$PARAM1.": ".$PARAM2)." ':" . L::box_cmd_format_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -452,7 +457,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "mkfs.hfsplus ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_format_start1 . "' ".escapeshellarg(":".$PARAM1.": ".$PARAM2)." ':" . L::box_cmd_format_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -470,7 +475,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "mkfs.hfs ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_format_start1 . "' ".escapeshellarg(":".$PARAM1.": ".$PARAM2)." ':" . L::box_cmd_format_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -499,7 +504,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "f3probe --time-ops ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_f3_probe_start1 . "' ".escapeshellarg(":".$PARAM1.": " . L::box_cmd_f3_probe_non_destructive)." ':" . L::box_cmd_f3_probe_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -511,7 +516,7 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 						$MAIN_COMMAND	= "f3probe --destructive --time-ops ".escapeshellarg("/dev/".$PARAM1);
 
 						$COMMAND_LINE	= "sudo python3 $WORKING_DIR/lib_display.py ':" . L::box_cmd_f3_probe_start1 . "' ".escapeshellarg(":".$PARAM1.": " . L::box_cmd_f3_probe_destructive)." ':" . L::box_cmd_f3_probe_start2 . "'";
-						$COMMAND_LINE	.= ";echo 'sudo $MAIN_COMMAND'";
+						$COMMAND_LINE	.= ";echo " . escapeshellarg("sudo $MAIN_COMMAND");
 						$COMMAND_LINE	.= ";echo ''";
 						$COMMAND_LINE	.= ";sudo $MAIN_COMMAND";
 						$COMMAND_LINE	.= ";echo ''";
@@ -544,7 +549,11 @@ function exec_command($CMD, $PARAM1, $PARAM2, $MAIL_RESULT) {
 			fclose($lockfile);
 
 		# start command in background
-		$PID	= intval(shell_exec(sprintf('sh -c "%s" > %s 2>&1 & echo $!', $COMMAND_LINE, $constants['const_CMD_LOGFILE'])));
+		$PID = intval(shell_exec(sprintf(
+			'sh -c %s > %s 2>&1 & echo $!',
+			escapeshellarg($COMMAND_LINE),
+			escapeshellarg($constants['const_CMD_LOGFILE'])
+		)));
 
 		# mail result
 		if ($MAIL_RESULT) {
