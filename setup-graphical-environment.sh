@@ -85,6 +85,9 @@ gtk-enable-auto-mount=false
 gtk-enable-auto-mount-open=false
 EOF
 
+# prevent the desktop from claiming cameras and phones (PTP) before the backup can use them
+sudo systemctl --global mask gvfs-gphoto2-volume-monitor.service
+
 # setup display and touchscreen
 sudo python3 /var/www/little-backup-box/create_screen_config.py
 
